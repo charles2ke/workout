@@ -81,6 +81,7 @@ module.exports = [
         ...browserGlobals,
         ...nodeGlobals,
         jest: "readonly",
+        jsdom: "readonly",
         describe: "readonly",
         test: "readonly",
         expect: "readonly",
