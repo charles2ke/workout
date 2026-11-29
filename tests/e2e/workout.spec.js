@@ -204,7 +204,9 @@ test.describe("Workout App", () => {
   });
 
   test("each exercise has a rest timer that runs between rounds", async ({ page }) => {
-    const rest = page.locator(".day-section.active .exercise-rest").first();
+    // Pin a day whose first exercise has several rounds; today's may have only one.
+    await page.locator("#tab-mon").click();
+    const rest = page.locator("#panel-mon .exercise-rest").first();
     await expect(rest.locator(".rest-status")).toContainText("Round 1 of");
 
     await rest.evaluate((el) => el.setAttribute("data-rest-seconds", "5"));
