@@ -95,7 +95,7 @@ watchos/           watchOS companion app (SwiftUI + XcodeGen)
 
 ### Prerequisites
 
-- Node.js 20+
+- Node.js 22.13+ (CI uses Node 26)
 
 ### Install dependencies
 
