@@ -26,6 +26,9 @@ name: Build & Release Mobile Apps
 on:
   release:
     types: [published]
+  # TEMPORARY: verify the Capacitor 8 builds on this branch; removed before merge.
+  push:
+    branches: [copilot/update-dependencies]
 
 permissions:
   contents: write   # needed to upload release assets
