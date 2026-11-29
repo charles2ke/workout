@@ -66,7 +66,7 @@ Tokens are refreshed automatically while a refresh token is available.
 | Lint | [ESLint](https://eslint.org/) (flat config) + [HTMLHint](https://htmlhint.com/) |
 | Unit tests | [Jest](https://jestjs.io/) + jsdom |
 | E2E tests | [Playwright](https://playwright.dev/) (Chromium) |
-| Native shells | [Capacitor 7](https://capacitorjs.com/) (Android, iOS/iPadOS), SwiftUI (watchOS), Monkey C (Garmin Connect IQ) |
+| Native shells | [Capacitor 8](https://capacitorjs.com/) (Android, iOS/iPadOS), SwiftUI (watchOS), Monkey C (Garmin Connect IQ) |
 | Hosting | GitHub Pages |
 | CI/CD | GitHub Actions |
 
@@ -95,7 +95,7 @@ watchos/           watchOS companion app (SwiftUI + XcodeGen)
 
 ### Prerequisites
 
-- Node.js 20+
+- Node.js 22.13+ (CI uses Node 26)
 
 ### Install dependencies
 

@@ -26,6 +26,9 @@ name: Build & Release Mobile Apps
 on:
   release:
     types: [published]
+  # TEMPORARY: verify the Capacitor 8 builds on this branch; removed before merge.
+  push:
+    branches: [copilot/update-dependencies]
 
 permissions:
   contents: write   # needed to upload release assets
@@ -43,19 +46,19 @@ jobs:
       ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
       ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: "20"
+          node-version: "26"
           cache: "npm"
 
-      # Capacitor 7's Android library is compiled with source/target
+      # Capacitor 8's Android library is compiled with source/target
       # compatibility 21, so anything older fails with
       # "error: invalid source release: 21".
       - name: Set up JDK 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "21"
@@ -109,7 +112,7 @@ jobs:
              "workout-android-auto-${TAG}.aab" 2>/dev/null || true
 
       - name: Upload Android build artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: android-apps
           path: |
@@ -119,7 +122,7 @@ jobs:
           retention-days: 90
 
       - name: Upload Android artifacts to release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         continue-on-error: true   # immutable releases reject new assets
         with:
           files: |
@@ -137,12 +140,12 @@ jobs:
       APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
       APPLE_PROVISIONING_PROFILE: ${{ secrets.APPLE_PROVISIONING_PROFILE }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: "20"
+          node-version: "26"
           cache: "npm"
 
       - name: Install dependencies
@@ -151,19 +154,18 @@ jobs:
       - name: Build web assets
         run: npm run build
 
+      # Capacitor 8 generates a Swift Package Manager project (no Podfile or
+      # .xcworkspace); xcodebuild resolves the packages itself.
       - name: Add iOS platform
         run: |
           npx cap add ios
           npx cap sync ios
 
-      - name: Install CocoaPods dependencies
-        run: cd ios/App && pod install
-
       - name: Build iOS + iPadOS (simulator – always succeeds)
         run: |
           cd ios/App
           xcodebuild \
-            -workspace App.xcworkspace \
+            -project App.xcodeproj \
             -scheme App \
             -configuration Debug \
             -destination 'generic/platform=iOS Simulator' \
@@ -187,7 +189,7 @@ jobs:
           cp profile.mobileprovision ~/Library/MobileDevice/Provisioning\ Profiles/
           cd ios/App
           xcodebuild \
-            -workspace App.xcworkspace \
+            -project App.xcodeproj \
             -scheme App \
             -configuration Release \
             -destination 'generic/platform=iOS' \
@@ -226,7 +228,7 @@ jobs:
 
       - name: Upload iOS build artifact
         if: ${{ env.APPLE_CERTIFICATE != '' }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ios-ipados-app
           path: workout-ios-ipados-*.ipa
@@ -235,7 +237,7 @@ jobs:
 
       - name: Upload iOS + iPadOS IPA to release
         if: ${{ env.APPLE_CERTIFICATE != '' }}
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         continue-on-error: true   # immutable releases reject new assets
         with:
           files: workout-ios-ipados-*.ipa
@@ -250,7 +252,7 @@ jobs:
       CIQ_SDK_URL: ${{ secrets.CIQ_SDK_URL }}
       GARMIN_DEV_KEY_B64: ${{ secrets.GARMIN_DEV_KEY_B64 }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Check Garmin SDK configuration
         id: garmin-config
@@ -264,7 +266,7 @@ jobs:
 
       - name: Set up JDK 17
         if: ${{ steps.garmin-config.outputs.enabled == 'true' }}
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "17"
@@ -306,7 +308,7 @@ jobs:
 
       - name: Upload Garmin .prg files to release
         if: ${{ steps.garmin-config.outputs.enabled == 'true' && env.GARMIN_DEV_KEY_B64 != '' }}
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         continue-on-error: true   # immutable releases reject new assets
         with:
           files: garmin-builds/*.prg

@@ -349,8 +349,14 @@ describe("workout.js", () => {
     });
 
     test("non-HTTP origins get a direct watch link instead", () => {
-      jest.spyOn(window, "location", "get").mockReturnValue({ protocol: "capacitor:" });
-      api.renderDays(api.WORKOUT_DATA);
+      const { href } = window.location;
+      // Capacitor's iOS shell serves the app from capacitor://localhost.
+      jsdom.reconfigure({ url: "capacitor://localhost/" });
+      try {
+        api.renderDays(api.WORKOUT_DATA);
+      } finally {
+        jsdom.reconfigure({ url: href });
+      }
       const link = document.querySelector("#panel-mon .exercise-videos a");
       expect(link.textContent).toBe("Bench press video (new tab)");
       expect(link.href).toBe("https://www.youtube.com/watch?v=SCVCLChPQFY");
